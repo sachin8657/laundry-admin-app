@@ -1,0 +1,206 @@
+<div class="assignment-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">Assignment Workflow</h1>
+      <p class="page-subtitle">Smart engineer assignment for pending bookings</p>
+    </div>
+    <div class="header-stats">
+      <div class="stat-item">
+        <span class="stat-number">{{ pendingBookings.length }}</span>
+        <span class="stat-label">Pending</span>
+      </div>
+      <div class="stat-item">
+        <span class="stat-number">{{ availableEngineersCount }}</span>
+        <span class="stat-label">Available</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <div class="filters-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        class="search-input" 
+        placeholder="Search by customer name or service type..."
+        [(ngModel)]="searchTerm">
+      <span class="search-icon">🔍</span>
+    </div>
+    
+    <div class="filter-controls">
+      <select class="filter-select" [(ngModel)]="filterServiceType">
+        <option value="all">All Services</option>
+        <option *ngFor="let service of serviceTypes" [value]="service">{{ service }}</option>
+      </select>
+      
+      <select class="filter-select" [(ngModel)]="sortBy">
+        <option value="date">Sort by Date</option>
+        <option value="customer">Sort by Customer</option>
+        <option value="service">Sort by Service</option>
+      </select>
+      
+      <div class="results-info">
+        {{ filteredBookings.length }} bookings found
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookings List -->
+  <div class="bookings-section">
+    <div *ngIf="filteredBookings.length === 0" class="no-data">
+      <div class="no-data-icon">📋</div>
+      <h3>No Pending Bookings</h3>
+      <p>All bookings have been assigned or there are no bookings matching your filters.</p>
+    </div>
+
+    <div *ngIf="filteredBookings.length > 0" class="bookings-grid">
+      <div *ngFor="let booking of filteredBookings" 
+           class="booking-card" 
+           [class]="getPriorityClass(booking)">
+        
+        <div class="booking-header">
+          <div class="booking-info">
+            <h3 class="customer-name">{{ booking.customerName }}</h3>
+            <div class="service-type">{{ booking.serviceType }}</div>
+          </div>
+          <div class="booking-priority">
+            <span class="priority-badge" [class]="getPriorityClass(booking)">
+              {{ getPriorityClass(booking).replace('priority-', '') | titlecase }}
+            </span>
+          </div>
+        </div>
+
+        <div class="booking-details">
+          <div class="detail-item">
+            <span class="detail-icon">📅</span>
+            <span class="detail-text">{{ booking.scheduledDate | date:'mediumDate' }}</span>
+          </div>
+          <div class="detail-item">
+            <span class="detail-icon">⏰</span>
+            <span class="detail-text">
+              {{ getDaysUntilScheduled(booking.scheduledDate) }} days
+            </span>
+          </div>
+          <div class="detail-item" *ngIf="booking.notes">
+            <span class="detail-icon">📝</span>
+            <span class="detail-text">{{ booking.notes }}</span>
+          </div>
+        </div>
+
+        <div class="booking-actions">
+          <button class="btn btn-secondary" (click)="selectBookingForAssignment(booking)">
+            <span class="btn-icon">👥</span>
+            Manual Assign
+          </button>
+          <button class="btn btn-primary" (click)="quickAssign(booking)">
+            <span class="btn-icon">⚡</span>
+            Quick Assign
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Assignment Modal -->
+<div *ngIf="showAssignmentModal" class="modal-overlay" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>Assign Engineer</h3>
+      <button class="close-btn" (click)="closeModal()">×</button>
+    </div>
+
+    <div class="modal-body" *ngIf="selectedBooking">
+      <!-- Booking Details -->
+      <div class="booking-summary">
+        <h4>Booking Details</h4>
+        <div class="summary-grid">
+          <div class="summary-item">
+            <label>Customer:</label>
+            <span>{{ selectedBooking.customerName }}</span>
+          </div>
+          <div class="summary-item">
+            <label>Service:</label>
+            <span>{{ selectedBooking.serviceType }}</span>
+          </div>
+          <div class="summary-item">
+            <label>Scheduled:</label>
+            <span>{{ selectedBooking.scheduledDate | date:'fullDate' }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Engineer Suggestions -->
+      <div class="suggestions-section">
+        <h4>Suggested Engineers</h4>
+        <div class="suggestions-list">
+          <div *ngFor="let match of suggestedMatches" 
+               class="engineer-suggestion"
+               [class.selected]="selectedEngineerId === match.engineer.id"
+               (click)="selectedEngineerId = match.engineer.id">
+            
+            <div class="engineer-info">
+              <div class="engineer-avatar">
+                <span class="avatar-text">{{ getEngineerInitials(match.engineer.name) }}</span>
+                <div class="availability-indicator" [class]="getAvailabilityClass(match.availability)"></div>
+              </div>
+              
+              <div class="engineer-details">
+                <div class="engineer-name">{{ match.engineer.name }}</div>
+                <div class="engineer-specialties">
+                  <span *ngFor="let specialty of match.engineer.specialties.slice(0, 2)" 
+                        class="specialty-tag">{{ specialty }}</span>
+                </div>
+                <div class="workload-info">
+                  {{ getAssignedBookingsCount(match.engineer) }} active assignments
+                </div>
+              </div>
+            </div>
+
+            <div class="match-info">
+              <div class="match-score" [class]="getMatchScoreClass(match.matchScore)">
+                {{ match.matchScore }}%
+              </div>
+              <div class="match-reasons">
+                <div *ngFor="let reason of match.reasons.slice(0, 2)" class="reason-item">
+                  ✓ {{ reason }}
+                </div>
+              </div>
+            </div>
+
+            <div class="selection-indicator">
+              <input type="radio" 
+                     [value]="match.engineer.id" 
+                     [(ngModel)]="selectedEngineerId"
+                     name="engineerSelection">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Assignment Notes -->
+      <div class="notes-section">
+        <label for="assignmentNotes">Assignment Notes (Optional)</label>
+        <textarea 
+          id="assignmentNotes"
+          class="notes-textarea"
+          [(ngModel)]="assignmentNotes"
+          placeholder="Add any special instructions or notes for this assignment..."></textarea>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeModal()" [disabled]="isAssigning">
+        Cancel
+      </button>
+      <button class="btn btn-primary" 
+              (click)="assignEngineer()" 
+              [disabled]="!selectedEngineerId || isAssigning">
+        <span *ngIf="isAssigning" class="loading-icon">⏳</span>
+        <span *ngIf="!isAssigning" class="btn-icon">✓</span>
+        {{ isAssigning ? 'Assigning...' : 'Assign Engineer' }}
+      </button>
+    </div>
+  </div>
+</div>

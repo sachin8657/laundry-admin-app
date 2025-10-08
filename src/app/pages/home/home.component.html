@@ -1,0 +1,92 @@
+<div class="dashboard-header">
+  <h2 class="page-title">Admin Dashboard</h2>
+  <p class="welcome-text">Welcome back! Here's what's happening with your laundry service today.</p>
+</div>
+
+<!-- Key Metrics Cards -->
+<div class="dashboard-metrics">
+  <div class="metric-card">
+    <div class="metric-icon bookings-icon">📋</div>
+    <div class="metric-content">
+      <h3>Total Bookings</h3>
+      <p class="metric-number">{{ totalBookings }}</p>
+      <span class="metric-label">All time</span>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon pending-icon">⏳</div>
+    <div class="metric-content">
+      <h3>Pending Assignments</h3>
+      <p class="metric-number">{{ pendingAssignments }}</p>
+      <span class="metric-label">Need assignment</span>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon completed-icon">✅</div>
+    <div class="metric-content">
+      <h3>Completed Today</h3>
+      <p class="metric-number">{{ completedToday }}</p>
+      <span class="metric-label">Services finished</span>
+    </div>
+  </div>
+
+  <div class="metric-card">
+    <div class="metric-icon revenue-icon">💰</div>
+    <div class="metric-content">
+      <h3>Total Revenue</h3>
+      <p class="metric-number">${{ totalRevenue }}</p>
+      <span class="metric-label">From completed services</span>
+    </div>
+  </div>
+</div>
+
+<!-- Quick Actions -->
+<div class="quick-actions">
+  <h3>Quick Actions</h3>
+  <div class="action-buttons">
+    <button class="action-btn primary" routerLink="/bookings">
+      <span class="btn-icon">📝</span>
+      View All Bookings
+    </button>
+    <button class="action-btn secondary" routerLink="/assign-engineer">
+      <span class="btn-icon">👷</span>
+      Assign Engineers
+    </button>
+    <button class="action-btn accent" routerLink="/engineers">
+      <span class="btn-icon">👥</span>
+      Manage Engineers
+    </button>
+    <button class="action-btn info" routerLink="/reports">
+      <span class="btn-icon">📊</span>
+      View Reports
+    </button>
+  </div>
+</div>
+
+<!-- Recent Activity -->
+<div class="recent-activity">
+  <h3>Recent Bookings</h3>
+  <div class="activity-list" *ngIf="recentBookings.length > 0; else noBookings">
+    <div class="activity-item" *ngFor="let booking of recentBookings">
+      <div class="activity-info">
+        <h4>{{ booking.customerName }}</h4>
+        <p>{{ booking.serviceType }}</p>
+        <span class="activity-date">{{ booking.scheduledDate }}</span>
+      </div>
+      <div class="activity-status">
+        <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+          {{ booking.status | titlecase }}
+        </span>
+      </div>
+    </div>
+  </div>
+  
+  <ng-template #noBookings>
+    <div class="no-data">
+      <p>No recent bookings available</p>
+      <button class="action-btn primary" routerLink="/bookings">Add New Booking</button>
+    </div>
+  </ng-template>
+</div>

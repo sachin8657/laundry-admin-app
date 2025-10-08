@@ -1,0 +1,200 @@
+<div class="bookings-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h2 class="page-title">Bookings Management</h2>
+      <p class="page-subtitle">Manage all customer bookings and track service status</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddForm()">
+      <span class="btn-icon">➕</span>
+      Add New Booking
+    </button>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        placeholder="Search by customer name, service type, or booking ID..." 
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+        class="search-input">
+      <span class="search-icon">🔍</span>
+    </div>
+    
+    <div class="filter-controls">
+      <select [(ngModel)]="statusFilter" (change)="applyFilters()" class="filter-select">
+        <option value="all">All Status</option>
+        <option value="pending">Pending</option>
+        <option value="assigned">Assigned</option>
+        <option value="completed">Completed</option>
+      </select>
+      
+      <div class="results-info">
+        Showing {{ paginatedBookings.length }} of {{ filteredBookings.length }} bookings
+      </div>
+    </div>
+  </div>
+
+  <!-- Bookings Table -->
+  <div class="table-container">
+    <table class="bookings-table" *ngIf="filteredBookings.length > 0; else noBookings">
+      <thead>
+        <tr>
+          <th>Booking ID</th>
+          <th>Customer</th>
+          <th>Service Type</th>
+          <th>Scheduled Date</th>
+          <th>Status</th>
+          <th>Assigned Engineer</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let booking of paginatedBookings" class="booking-row">
+          <td class="booking-id">#{{ booking.id.slice(-6) }}</td>
+          <td class="customer-name">{{ booking.customerName }}</td>
+          <td class="service-type">{{ booking.serviceType }}</td>
+          <td class="scheduled-date">{{ formatDate(booking.scheduledDate) }}</td>
+          <td class="status-cell">
+            <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+              {{ booking.status | titlecase }}
+            </span>
+          </td>
+          <td class="engineer-name">{{ getEngineerName(booking.engineerId) }}</td>
+          <td class="actions-cell">
+            <button class="btn-icon-small edit" (click)="openEditForm(booking)" title="Edit">
+              ✏️
+            </button>
+            <button class="btn-icon-small delete" (click)="deleteBooking(booking)" title="Delete">
+              🗑️
+            </button>
+          </td>
+        </tr>
+      </tbody>
+    </table>
+
+    <ng-template #noBookings>
+      <div class="no-data">
+        <div class="no-data-icon">📋</div>
+        <h3>No bookings found</h3>
+        <p>No bookings match your current filters. Try adjusting your search or add a new booking.</p>
+        <button class="btn btn-primary" (click)="openAddForm()">Add First Booking</button>
+      </div>
+    </ng-template>
+  </div>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button 
+      class="pagination-btn" 
+      [disabled]="currentPage === 1"
+      (click)="goToPage(currentPage - 1)">
+      ← Previous
+    </button>
+    
+    <button 
+      *ngFor="let page of pageNumbers" 
+      class="pagination-btn page-number"
+      [class.active]="page === currentPage"
+      (click)="goToPage(page)">
+      {{ page }}
+    </button>
+    
+    <button 
+      class="pagination-btn" 
+      [disabled]="currentPage === totalPages"
+      (click)="goToPage(currentPage + 1)">
+      Next →
+    </button>
+  </div>
+</div>
+
+<!-- Add/Edit Form Modal -->
+<div class="modal-overlay" *ngIf="showAddForm" (click)="cancelForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ editingBooking ? 'Edit Booking' : 'Add New Booking' }}</h3>
+      <button class="close-btn" (click)="cancelForm()">✖️</button>
+    </div>
+    
+    <form class="booking-form" (ngSubmit)="saveBooking()">
+      <div class="form-row">
+        <div class="form-group">
+          <label for="customerName">Customer Name *</label>
+          <input 
+            type="text" 
+            id="customerName"
+            [(ngModel)]="newBooking.customerName"
+            name="customerName"
+            required
+            class="form-input"
+            placeholder="Enter customer name">
+        </div>
+        
+        <div class="form-group">
+          <label for="serviceType">Service Type *</label>
+          <select 
+            id="serviceType"
+            [(ngModel)]="newBooking.serviceType"
+            name="serviceType"
+            required
+            class="form-select">
+            <option value="">Select service type</option>
+            <option *ngFor="let service of serviceTypes" [value]="service">{{ service }}</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="scheduledDate">Scheduled Date *</label>
+          <input 
+            type="date" 
+            id="scheduledDate"
+            [(ngModel)]="newBooking.scheduledDate"
+            name="scheduledDate"
+            required
+            class="form-input">
+        </div>
+        
+        <div class="form-group">
+          <label for="status">Status</label>
+          <select 
+            id="status"
+            [(ngModel)]="newBooking.status"
+            name="status"
+            class="form-select">
+            <option value="pending">Pending</option>
+            <option value="assigned">Assigned</option>
+            <option value="completed">Completed</option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-row">
+        <div class="form-group">
+          <label for="engineerId">Assigned Engineer</label>
+          <select 
+            id="engineerId"
+            [(ngModel)]="newBooking.engineerId"
+            name="engineerId"
+            class="form-select">
+            <option value="">No engineer assigned</option>
+            <option *ngFor="let engineer of engineers" [value]="engineer.id">
+              {{ engineer.name }} {{ engineer.isAvailable ? '' : '(Unavailable)' }}
+            </option>
+          </select>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          {{ editingBooking ? 'Update Booking' : 'Create Booking' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

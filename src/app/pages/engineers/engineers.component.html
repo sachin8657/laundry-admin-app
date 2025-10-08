@@ -1,0 +1,388 @@
+<div class="engineers-page">
+  <!-- Page Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <h2 class="page-title">Engineers Management</h2>
+      <p class="page-subtitle">Manage your laundry service engineers and their specialties</p>
+    </div>
+    <button class="btn btn-primary" (click)="openAddForm()">
+      <span class="btn-icon">👷</span>
+      Add New Engineer
+    </button>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-section">
+    <div class="stat-card available">
+      <div class="stat-icon">✅</div>
+      <div class="stat-content">
+        <h3>{{ getAvailableEngineersCount() }}</h3>
+        <p>Available Engineers</p>
+      </div>
+    </div>
+    <div class="stat-card unavailable">
+      <div class="stat-icon">⏳</div>
+      <div class="stat-content">
+        <h3>{{ getBusyEngineersCount() }}</h3>
+        <p>Busy Engineers</p>
+      </div>
+    </div>
+    <div class="stat-card total">
+      <div class="stat-icon">👥</div>
+      <div class="stat-content">
+        <h3>{{ engineers.length }}</h3>
+        <p>Total Engineers</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters and Search -->
+  <div class="filters-section">
+    <div class="search-box">
+      <input 
+        type="text" 
+        placeholder="Search by name, email, phone, or specialty..." 
+        [(ngModel)]="searchTerm"
+        (input)="applyFilters()"
+        class="search-input">
+      <span class="search-icon">🔍</span>
+    </div>
+    
+    <div class="filter-controls">
+      <select [(ngModel)]="availabilityFilter" (change)="applyFilters()" class="filter-select">
+        <option value="all">All Availability</option>
+        <option value="available">Available Only</option>
+        <option value="unavailable">Busy Only</option>
+      </select>
+      
+      <select [(ngModel)]="specialtyFilter" (change)="applyFilters()" class="filter-select">
+        <option value="all">All Specialties</option>
+        <option *ngFor="let specialty of availableSpecialties" [value]="specialty">{{ specialty }}</option>
+      </select>
+      
+      <div class="results-info">
+        Showing {{ paginatedEngineers.length }} of {{ filteredEngineers.length }} engineers
+      </div>
+    </div>
+  </div>
+
+  <!-- Engineers Grid -->
+  <div class="engineers-grid" *ngIf="filteredEngineers.length > 0; else noEngineers">
+    <div class="engineer-card" *ngFor="let engineer of paginatedEngineers">
+      <!-- Engineer Avatar and Status -->
+      <div class="engineer-header">
+        <div class="engineer-avatar">
+          <span class="avatar-text">{{ getEngineerInitials(engineer.name) }}</span>
+          <div class="availability-indicator" [class.available]="engineer.isAvailable"></div>
+        </div>
+        <div class="engineer-actions">
+          <button class="btn-icon-small edit" (click)="openEditForm(engineer)" title="Edit Engineer">
+            ✏️
+          </button>
+          <button class="btn-icon-small delete" (click)="deleteEngineer(engineer)" title="Delete Engineer">
+            🗑️
+          </button>
+        </div>
+      </div>
+
+      <!-- Engineer Info -->
+      <div class="engineer-info">
+        <h3 class="engineer-name">{{ engineer.name }}</h3>
+        <div class="contact-info">
+          <div class="contact-item">
+            <span class="contact-icon">📧</span>
+            <span class="contact-text">{{ engineer.email }}</span>
+          </div>
+          <div class="contact-item">
+            <span class="contact-icon">📞</span>
+            <span class="contact-text">{{ formatPhone(engineer.phone) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Specialties -->
+      <div class="specialties-section">
+        <h4>Specialties</h4>
+        <div class="specialties-list">
+          <span class="specialty-tag" *ngFor="let specialty of engineer.specialties">
+            {{ specialty }}
+          </span>
+          <span class="no-specialties" *ngIf="engineer.specialties.length === 0">
+            No specialties assigned
+          </span>
+        </div>
+      </div>
+
+      <!-- Workload and Status -->
+      <div class="status-section">
+        <div class="workload-info">
+          <span class="workload-label">Workload:</span>
+          <span class="workload-status" [ngClass]="getWorkloadClass(engineer)">
+            {{ getWorkloadStatus(engineer) }}
+          </span>
+        </div>
+        <div class="assignments-count">
+          <button class="assignments-btn" (click)="viewAssignments(engineer)" 
+                  [disabled]="getAssignedBookingsCount(engineer.id) === 0">
+            📋 {{ getAssignedBookingsCount(engineer.id) }} active assignment(s)
+          </button>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="card-actions">
+        <button 
+          class="toggle-availability-btn"
+          [class.make-available]="!engineer.isAvailable"
+          [class.make-busy]="engineer.isAvailable"
+          (click)="toggleAvailability(engineer)">
+          {{ engineer.isAvailable ? 'Mark as Busy' : 'Mark as Available' }}
+        </button>
+        <div class="joined-date">
+          Joined: {{ formatDate(engineer.joinedDate) }}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <ng-template #noEngineers>
+    <div class="no-data">
+      <div class="no-data-icon">👷</div>
+      <h3>No engineers found</h3>
+      <p>No engineers match your current filters. Try adjusting your search or add a new engineer.</p>
+      <button class="btn btn-primary" (click)="openAddForm()">Add First Engineer</button>
+    </div>
+  </ng-template>
+
+  <!-- Pagination -->
+  <div class="pagination" *ngIf="totalPages > 1">
+    <button 
+      class="pagination-btn" 
+      [disabled]="currentPage === 1"
+      (click)="goToPage(currentPage - 1)">
+      ← Previous
+    </button>
+    
+    <button 
+      *ngFor="let page of pageNumbers" 
+      class="pagination-btn page-number"
+      [class.active]="page === currentPage"
+      (click)="goToPage(page)">
+      {{ page }}
+    </button>
+    
+    <button 
+      class="pagination-btn" 
+      [disabled]="currentPage === totalPages"
+      (click)="goToPage(currentPage + 1)">
+      Next →
+    </button>
+  </div>
+</div>
+
+<!-- Add/Edit Form Modal -->
+<div class="modal-overlay" *ngIf="showAddForm" (click)="cancelForm()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>{{ editingEngineer ? 'Edit Engineer' : 'Add New Engineer' }}</h3>
+      <button class="close-btn" (click)="cancelForm()">✖️</button>
+    </div>
+    
+    <form class="engineer-form" (ngSubmit)="saveEngineer()">
+      <!-- Basic Information -->
+      <div class="form-section">
+        <h4>Basic Information</h4>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="name">Full Name *</label>
+            <input 
+              type="text" 
+              id="name"
+              [(ngModel)]="newEngineer.name"
+              name="name"
+              required
+              class="form-input"
+              placeholder="Enter full name">
+          </div>
+          
+          <div class="form-group">
+            <label for="email">Email Address *</label>
+            <input 
+              type="email" 
+              id="email"
+              [(ngModel)]="newEngineer.email"
+              name="email"
+              required
+              class="form-input"
+              placeholder="engineer@laundry.com">
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label for="phone">Phone Number *</label>
+            <input 
+              type="tel" 
+              id="phone"
+              [(ngModel)]="newEngineer.phone"
+              name="phone"
+              required
+              class="form-input"
+              placeholder="+1-234-567-8900">
+          </div>
+          
+          <div class="form-group">
+            <label for="joinedDate">Joined Date</label>
+            <input 
+              type="date" 
+              id="joinedDate"
+              [(ngModel)]="newEngineer.joinedDate"
+              name="joinedDate"
+              class="form-input">
+          </div>
+        </div>
+      </div>
+
+      <!-- Specialties Section -->
+      <div class="form-section">
+        <h4>Specialties</h4>
+        <p class="section-description">Select the services this engineer specializes in:</p>
+        <div class="specialties-grid">
+          <label 
+            *ngFor="let specialty of availableSpecialties" 
+            class="specialty-checkbox"
+            [class.selected]="isSpecialtySelected(specialty)">
+            <input 
+              type="checkbox"
+              [checked]="isSpecialtySelected(specialty)"
+              (change)="isSpecialtySelected(specialty) ? removeSpecialty(specialty) : addSpecialty(specialty)"
+              class="specialty-input">
+            <span class="specialty-label">{{ specialty }}</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Availability Section -->
+      <div class="form-section">
+        <h4>Availability Status</h4>
+        <div class="availability-options">
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="availability"
+              [value]="true"
+              [(ngModel)]="newEngineer.isAvailable"
+              class="radio-input">
+            <span class="radio-label">
+              <span class="radio-icon">✅</span>
+              Available - Ready for new assignments
+            </span>
+          </label>
+          <label class="radio-option">
+            <input 
+              type="radio" 
+              name="availability"
+              [value]="false"
+              [(ngModel)]="newEngineer.isAvailable"
+              class="radio-input">
+            <span class="radio-label">
+              <span class="radio-icon">⏳</span>
+              Busy - Not available for new assignments
+            </span>
+          </label>
+        </div>
+      </div>
+      
+      <div class="form-actions">
+        <button type="button" class="btn btn-secondary" (click)="cancelForm()">Cancel</button>
+        <button type="submit" class="btn btn-primary">
+          {{ editingEngineer ? 'Update Engineer' : 'Create Engineer' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Assignments Modal -->
+<div *ngIf="showAssignmentsModal" class="modal-overlay" (click)="closeAssignmentsModal()">
+  <div class="modal-content assignments-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h3>
+        <span class="engineer-icon">👷</span>
+        {{ selectedEngineerForAssignments?.name }} - Assignments
+      </h3>
+      <button class="close-btn" (click)="closeAssignmentsModal()">×</button>
+    </div>
+
+    <div class="assignments-modal-body">
+      <div *ngIf="engineerAssignments.length === 0" class="no-assignments">
+        <div class="no-assignments-icon">📋</div>
+        <h4>No Assignments</h4>
+        <p>This engineer currently has no active assignments.</p>
+      </div>
+
+      <div *ngIf="engineerAssignments.length > 0" class="assignments-list">
+        <div class="assignments-header">
+          <h4>{{ engineerAssignments.length }} Assignment(s)</h4>
+          <div class="assignments-summary">
+            <span class="summary-item">
+              <span class="summary-icon">📋</span>
+              {{ getActiveAssignmentsCount() }} Active
+            </span>
+            <span class="summary-item">
+              <span class="summary-icon">✅</span>
+              {{ getCompletedAssignmentsCount() }} Completed
+            </span>
+          </div>
+        </div>
+
+        <div class="assignment-cards">
+          <div *ngFor="let booking of engineerAssignments" class="assignment-card">
+            <div class="assignment-header">
+              <div class="customer-info">
+                <h5 class="customer-name">{{ booking.customerName }}</h5>
+                <span class="service-type">{{ booking.serviceType }}</span>
+              </div>
+              <div class="assignment-status">
+                <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+                  {{ booking.status | titlecase }}
+                </span>
+              </div>
+            </div>
+
+            <div class="assignment-details">
+              <div class="detail-row">
+                <span class="detail-label">📅 Scheduled:</span>
+                <span class="detail-value">{{ booking.scheduledDate | date:'mediumDate' }}</span>
+              </div>
+              <div class="detail-row" *ngIf="booking.assignedDate">
+                <span class="detail-label">📌 Assigned:</span>
+                <span class="detail-value">{{ booking.assignedDate | date:'mediumDate' }}</span>
+              </div>
+              <div class="detail-row" *ngIf="booking.completedDate">
+                <span class="detail-label">✅ Completed:</span>
+                <span class="detail-value">{{ booking.completedDate | date:'mediumDate' }}</span>
+              </div>
+              <div class="detail-row" *ngIf="booking.notes">
+                <span class="detail-label">📝 Notes:</span>
+                <span class="detail-value">{{ booking.notes }}</span>
+              </div>
+            </div>
+
+            <div class="assignment-actions" *ngIf="booking.status === 'assigned'">
+              <button class="btn btn-sm btn-success" (click)="markAsCompleted(booking)">
+                ✅ Mark Complete
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn btn-secondary" (click)="closeAssignmentsModal()">
+        Close
+      </button>
+    </div>
+  </div>
+</div>

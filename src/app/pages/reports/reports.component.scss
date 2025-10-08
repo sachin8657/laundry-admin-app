@@ -1,0 +1,796 @@
+// Use CSS custom properties from theme.scss
+
+.reports-page {
+  padding: 0;
+  max-width: 100%;
+}
+
+// Page Header
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 2rem;
+  padding-bottom: 1.5rem;
+  border-bottom: 1px solid var(--border);
+
+  .header-content {
+    .page-title {
+      font-size: 2rem;
+      color: var(--text-primary);
+      margin: 0 0 0.5rem 0;
+      font-weight: 600;
+    }
+
+    .page-subtitle {
+      color: var(--text-secondary);
+      margin: 0;
+      font-size: 1rem;
+    }
+  }
+
+  .header-actions {
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+
+    .time-range-select {
+      padding: 0.75rem 1rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.9rem;
+      background-color: var(--surface);
+      cursor: pointer;
+      min-width: 140px;
+
+      &:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+      }
+    }
+
+    .export-buttons {
+      display: flex;
+      gap: 0.5rem;
+
+      .btn {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.75rem 1rem;
+        border: none;
+        border-radius: 6px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        font-size: 0.9rem;
+
+        .btn-icon {
+          font-size: 1rem;
+        }
+
+        &.btn-secondary {
+          background-color: rgba(30, 41, 59, 0.1);
+          color: var(--text-primary);
+          border: 1px solid var(--border);
+
+          &:hover {
+            background-color: rgba(30, 41, 59, 0.15);
+          }
+        }
+
+        &.btn-primary {
+          background-color: var(--primary);
+          color: var(--text-light);
+
+          &:hover {
+            background-color: var(--primary-dark);
+          }
+        }
+      }
+    }
+  }
+}
+
+// Tabs Navigation
+.tabs-navigation {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 1px solid var(--border);
+
+  .tab-btn {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem 1.5rem;
+    background: none;
+    border: none;
+    border-bottom: 3px solid transparent;
+    cursor: pointer;
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: all 0.3s ease;
+
+    .tab-icon {
+      font-size: 1.1rem;
+    }
+
+    &:hover {
+      color: var(--primary);
+      background-color: rgba(99, 102, 241, 0.05);
+    }
+
+    &.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+      background-color: rgba(99, 102, 241, 0.05);
+    }
+  }
+}
+
+// Tab Content
+.tab-content {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+// Metrics Grid
+.metrics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 1.5rem;
+  margin-bottom: 3rem;
+
+  .metric-card {
+    background-color: var(--surface);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--shadow);
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    transition: transform 0.3s ease;
+
+    &:hover {
+      transform: translateY(-2px);
+    }
+
+    .metric-icon {
+      font-size: 2.5rem;
+      width: 60px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      background-color: rgba(99, 102, 241, 0.1);
+    }
+
+    .metric-content {
+      flex: 1;
+
+      h3 {
+        font-size: 2rem;
+        font-weight: bold;
+        color: var(--primary);
+        margin: 0;
+        line-height: 1;
+      }
+
+      p {
+        color: var(--text-secondary);
+        margin: 0.25rem 0 0.5rem 0;
+        font-size: 0.9rem;
+      }
+
+      .metric-trend {
+        font-size: 0.8rem;
+        font-weight: 500;
+
+        &.positive {
+          color: var(--success);
+        }
+
+        &.negative {
+          color: var(--danger);
+        }
+      }
+    }
+  }
+}
+
+// Status Section
+.status-section {
+  margin-bottom: 3rem;
+
+  h2 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .status-grid {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    background-color: var(--surface);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--shadow);
+
+    .status-item {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+
+      .status-bar {
+        flex: 1;
+        height: 12px;
+        background-color: rgba(226, 232, 240, 0.5);
+        border-radius: 6px;
+        overflow: hidden;
+
+        .status-progress {
+          height: 100%;
+          transition: width 0.8s ease;
+
+          &.completed {
+            background-color: var(--success);
+          }
+
+          &.assigned {
+            background-color: var(--accent);
+          }
+
+          &.pending {
+            background-color: var(--text-secondary);
+          }
+        }
+      }
+
+      .status-info {
+        display: flex;
+        flex-direction: column;
+        min-width: 100px;
+
+        .status-label {
+          font-size: 0.9rem;
+          color: var(--text-secondary);
+        }
+
+        .status-count {
+          font-size: 1.2rem;
+          font-weight: 600;
+          color: var(--text-primary);
+        }
+      }
+    }
+  }
+}
+
+// Insights Section
+.insights-section {
+  margin-bottom: 3rem;
+
+  h2 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .insights-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 1.5rem;
+
+    .insight-card {
+      background-color: var(--surface);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow);
+      display: flex;
+      gap: 1rem;
+
+      .insight-icon {
+        font-size: 2rem;
+        width: 50px;
+        height: 50px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 50%;
+        background-color: rgba(99, 102, 241, 0.05);
+        flex-shrink: 0;
+      }
+
+      .insight-content {
+        h4 {
+          color: var(--text-primary);
+          margin: 0 0 0.5rem 0;
+          font-size: 1.1rem;
+        }
+
+        p {
+          color: var(--text-secondary);
+          margin: 0;
+          font-size: 0.9rem;
+          line-height: 1.4;
+        }
+      }
+    }
+  }
+}
+
+// Services Analysis
+.services-analysis {
+  h2 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .services-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+
+    .service-card {
+      background-color: var(--surface);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow);
+      transition: transform 0.3s ease;
+
+      &:hover {
+        transform: translateY(-2px);
+      }
+
+      .service-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 1rem;
+
+        h3 {
+          color: var(--text-primary);
+          margin: 0;
+          font-size: 1.2rem;
+        }
+
+        .service-percentage {
+          font-size: 1.5rem;
+          font-weight: bold;
+          color: var(--primary);
+        }
+      }
+
+      .service-metrics {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 1rem;
+
+        .service-metric {
+          text-align: center;
+
+          .metric-label {
+            display: block;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            margin-bottom: 0.25rem;
+          }
+
+          .metric-value {
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+          }
+        }
+      }
+
+      .service-progress {
+        .progress-bar {
+          height: 8px;
+          background-color: rgba(226, 232, 240, 0.5);
+          border-radius: 4px;
+          overflow: hidden;
+
+          .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary), var(--primary-light));
+            transition: width 0.8s ease;
+          }
+        }
+      }
+    }
+  }
+}
+
+// Engineers Performance
+.engineers-performance {
+  h2 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .performance-table {
+    background-color: var(--surface);
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--shadow);
+    overflow: hidden;
+
+    .table-header,
+    .table-row {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr 1.5fr 1fr;
+      gap: 1rem;
+      padding: 1rem 1.5rem;
+      align-items: center;
+    }
+
+    .table-header {
+      background-color: rgba(99, 102, 241, 0.05);
+      font-weight: 600;
+      color: var(--text-primary);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .table-row {
+      border-bottom: 1px solid rgba(226, 232, 240, 0.5);
+      transition: background-color 0.2s ease;
+
+      &:hover {
+        background-color: rgba(99, 102, 241, 0.02);
+      }
+
+      &:last-child {
+        border-bottom: none;
+      }
+
+      .engineer-info {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+
+        .engineer-avatar {
+          width: 40px;
+          height: 40px;
+          background: linear-gradient(45deg, var(--primary), var(--primary-light));
+          border-radius: 50%;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          color: var(--text-light);
+          font-weight: bold;
+          font-size: 0.9rem;
+        }
+
+        .engineer-details {
+          display: flex;
+          flex-direction: column;
+
+          .engineer-name {
+            font-weight: 600;
+            color: var(--text-primary);
+            margin-bottom: 0.25rem;
+          }
+
+          .engineer-specialties {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+          }
+        }
+      }
+
+      .jobs-count {
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+        border-radius: 4px;
+
+        &.performance-excellent {
+          background-color: rgba(16, 185, 129, 0.1);
+          color: var(--success);
+        }
+
+        &.performance-good {
+          background-color: rgba(99, 102, 241, 0.1);
+          color: var(--primary);
+        }
+
+        &.performance-fair {
+          background-color: rgba(14, 165, 233, 0.1);
+          color: var(--accent);
+        }
+
+        &.performance-poor {
+          background-color: rgba(239, 68, 68, 0.1);
+          color: var(--danger);
+        }
+      }
+
+      .rating-display {
+        display: flex;
+        align-items: center;
+        gap: 0.25rem;
+
+        .rating-stars {
+          font-size: 1rem;
+        }
+
+        .rating-value {
+          font-weight: 600;
+          color: var(--text-primary);
+        }
+      }
+
+      .utilization-bar {
+        position: relative;
+        height: 20px;
+        background-color: rgba(226, 232, 240, 0.5);
+        border-radius: 10px;
+        overflow: hidden;
+
+        .utilization-fill {
+          height: 100%;
+          background: linear-gradient(90deg, var(--primary), var(--primary-light));
+          transition: width 0.8s ease;
+        }
+
+        .utilization-text {
+          position: absolute;
+          top: 50%;
+          left: 50%;
+          transform: translate(-50%, -50%);
+          font-size: 0.8rem;
+          font-weight: 600;
+          color: var(--text-primary);
+        }
+      }
+
+      .revenue-amount {
+        font-weight: 600;
+        color: var(--success);
+      }
+    }
+  }
+}
+
+// Trends Analysis
+.trends-analysis {
+  h2 {
+    color: var(--text-primary);
+    margin-bottom: 1.5rem;
+    font-size: 1.5rem;
+  }
+
+  .chart-container {
+    background-color: var(--surface);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px var(--shadow);
+    margin-bottom: 2rem;
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1.5rem;
+
+      h3 {
+        color: var(--text-primary);
+        margin: 0;
+        font-size: 1.2rem;
+      }
+
+      .chart-legend {
+        display: flex;
+        gap: 1rem;
+
+        .legend-item {
+          display: flex;
+          align-items: center;
+          gap: 0.5rem;
+          font-size: 0.9rem;
+
+          .legend-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 2px;
+
+            &.bookings {
+              background-color: var(--primary);
+            }
+
+            &.revenue {
+              background-color: var(--success);
+            }
+          }
+        }
+      }
+    }
+
+    .simple-chart {
+      display: flex;
+      height: 200px;
+
+      .chart-y-axis {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        width: 40px;
+        font-size: 0.8rem;
+        color: var(--text-secondary);
+        text-align: right;
+        padding-right: 0.5rem;
+      }
+
+      .chart-bars {
+        flex: 1;
+        display: flex;
+        align-items: flex-end;
+        gap: 1rem;
+        padding: 0.5rem;
+
+        .chart-day {
+          flex: 1;
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0.5rem;
+
+          .chart-bar-group {
+            display: flex;
+            gap: 2px;
+            align-items: flex-end;
+            height: 150px;
+
+            .chart-bar {
+              width: 15px;
+              min-height: 4px;
+              border-radius: 2px 2px 0 0;
+              transition: height 0.8s ease;
+
+              &.bookings {
+                background-color: var(--primary);
+              }
+
+              &.revenue {
+                background-color: var(--success);
+              }
+            }
+          }
+
+          .chart-label {
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+            text-align: center;
+          }
+        }
+      }
+    }
+  }
+
+  .trends-summary {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+
+    .trend-card {
+      background-color: var(--surface);
+      padding: 1.5rem;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px var(--shadow);
+
+      h4 {
+        color: var(--text-primary);
+        margin: 0 0 1rem 0;
+        font-size: 1.1rem;
+      }
+
+      p {
+        color: var(--text-secondary);
+        margin: 0;
+        line-height: 1.4;
+      }
+    }
+  }
+}
+
+// Responsive Design
+@media (max-width: 768px) {
+  .page-header {
+    flex-direction: column;
+    gap: 1rem;
+    align-items: stretch;
+
+    .header-actions {
+      justify-content: space-between;
+
+      .export-buttons {
+        flex-direction: column;
+      }
+    }
+  }
+
+  .tabs-navigation {
+    flex-wrap: wrap;
+    overflow-x: auto;
+    
+    .tab-btn {
+      flex-shrink: 0;
+      padding: 0.75rem 1rem;
+    }
+  }
+
+  .metrics-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .insights-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .services-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .performance-table {
+    .table-header,
+    .table-row {
+      grid-template-columns: 1fr;
+      gap: 0.5rem;
+      padding: 1rem;
+    }
+
+    .table-header {
+      display: none;
+    }
+
+    .table-row {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      margin-bottom: 1rem;
+
+      &:last-child {
+        margin-bottom: 0;
+      }
+
+      > div {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.5rem 0;
+
+        &:before {
+          content: attr(data-label);
+          font-weight: 600;
+          color: var(--text-secondary);
+          font-size: 0.9rem;
+        }
+
+        &.col-engineer:before { content: "Engineer: "; }
+        &.col-jobs:before { content: "Jobs: "; }
+        &.col-rating:before { content: "Rating: "; }
+        &.col-utilization:before { content: "Utilization: "; }
+        &.col-revenue:before { content: "Revenue: "; }
+      }
+    }
+  }
+
+  .simple-chart {
+    .chart-bars {
+      gap: 0.5rem;
+    }
+  }
+
+  .trends-summary {
+    grid-template-columns: 1fr;
+  }
+}

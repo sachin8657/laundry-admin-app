@@ -1,0 +1,119 @@
+<div class="login-container">
+  <div class="login-card">
+    <!-- Logo and Title -->
+    <div class="login-header">
+      <div class="logo">
+        <span class="logo-icon">🧺</span>
+        <h1 class="logo-text">LaundryAdmin</h1>
+      </div>
+      <p class="login-subtitle">Sign in to your dashboard</p>
+    </div>
+
+    <!-- Demo Credentials -->
+    <div class="demo-credentials">
+      <h3>Demo Accounts</h3>
+      <div class="demo-accounts">
+        @for (demo of demoCredentials; track demo.role) {
+          <button 
+            type="button" 
+            class="demo-btn"
+            (click)="fillDemoCredentials(demo)"
+            [disabled]="isLoading"
+          >
+            <span class="demo-role">{{ demo.role }}</span>
+            <span class="demo-username">{{ demo.username }}</span>
+          </button>
+        }
+      </div>
+    </div>
+
+    <!-- Login Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+      <!-- Username Field -->
+      <div class="form-group">
+        <label for="username" class="form-label">Username</label>
+        <input
+          id="username"
+          type="text"
+          formControlName="username"
+          class="form-input"
+          [class.error]="isFieldInvalid('username')"
+          placeholder="Enter your username"
+          autocomplete="username"
+        >
+        @if (isFieldInvalid('username')) {
+          <span class="error-message">{{ getFieldError('username') }}</span>
+        }
+      </div>
+
+      <!-- Password Field -->
+      <div class="form-group">
+        <label for="password" class="form-label">Password</label>
+        <input
+          id="password"
+          type="password"
+          formControlName="password"
+          class="form-input"
+          [class.error]="isFieldInvalid('password')"
+          placeholder="Enter your password"
+          autocomplete="current-password"
+        >
+        @if (isFieldInvalid('password')) {
+          <span class="error-message">{{ getFieldError('password') }}</span>
+        }
+      </div>
+
+      <!-- Remember Me -->
+      <div class="form-group checkbox-group">
+        <label class="checkbox-label">
+          <input
+            type="checkbox"
+            formControlName="rememberMe"
+            class="checkbox-input"
+          >
+          <span class="checkbox-text">Remember me</span>
+        </label>
+      </div>
+
+      <!-- Error Message -->
+      @if (errorMessage) {
+        <div class="error-alert">
+          <span class="error-icon">⚠️</span>
+          {{ errorMessage }}
+        </div>
+      }
+
+      <!-- Submit Button -->
+      <button
+        type="submit"
+        class="login-btn"
+        [disabled]="loginForm.invalid || isLoading"
+        [class.loading]="isLoading"
+      >
+        @if (isLoading) {
+          <span class="loading-spinner"></span>
+          Signing in...
+        } @else {
+          <span class="login-icon">🔐</span>
+          Sign In
+        }
+      </button>
+    </form>
+
+    <!-- Footer -->
+    <div class="login-footer">
+      <p class="footer-text">
+        © 2025 LaundryAdmin. All rights reserved.
+      </p>
+    </div>
+  </div>
+
+  <!-- Background Animation -->
+  <div class="background-animation">
+    <div class="bubble bubble-1"></div>
+    <div class="bubble bubble-2"></div>
+    <div class="bubble bubble-3"></div>
+    <div class="bubble bubble-4"></div>
+    <div class="bubble bubble-5"></div>
+  </div>
+</div>
