@@ -1,7 +1,7 @@
 import { Injectable, Renderer2, RendererFactory2 } from '@angular/core';
 import { BehaviorSubject } from 'rxjs';
 
-export type Theme = 'light' | 'dark' | 'auto';
+export type Theme = 'light' | 'dark';
 
 export interface ThemeConfig {
   name: Theme;
@@ -30,22 +30,14 @@ export class ThemeService {
       displayName: 'Dark', 
       icon: '🌙', 
       cssClass: 'theme-dark' 
-    },
-    { 
-      name: 'auto', 
-      displayName: 'Auto', 
-      icon: '🌓', 
-      cssClass: 'theme-auto' 
     }
   ];
 
   private currentThemeSubject = new BehaviorSubject<Theme>('light');
-  private systemPrefersDarkSubject = new BehaviorSubject<boolean>(false);
 
   constructor(rendererFactory: RendererFactory2) {
     this.renderer = rendererFactory.createRenderer(null, null);
     this.initializeTheme();
-    this.listenToSystemThemeChanges();
   }
 
   // Public observables
@@ -53,52 +45,27 @@ export class ThemeService {
     return this.currentThemeSubject.asObservable();
   }
 
-  get systemPrefersDark$() {
-    return this.systemPrefersDarkSubject.asObservable();
-  }
-
   get currentTheme(): Theme {
     return this.currentThemeSubject.value;
   }
 
   get isDarkMode(): boolean {
-    const theme = this.currentTheme;
-    if (theme === 'dark') return true;
-    if (theme === 'light') return false;
-    return this.systemPrefersDarkSubject.value; // auto mode
+    return this.currentTheme === 'dark';
   }
 
-  // Initialize theme from storage or system preference
+  // Initialize theme from storage
   private initializeTheme(): void {
     let storedTheme: Theme = 'light';
     
     if (typeof window !== 'undefined') {
-      storedTheme = (localStorage.getItem(this.STORAGE_KEY) as Theme) || 'light';
-      
-      // Check system preference for initial load
-      if (window.matchMedia) {
-        const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-        this.systemPrefersDarkSubject.next(prefersDark);
+      const stored = localStorage.getItem(this.STORAGE_KEY) as Theme;
+      // Validate stored theme and fallback to light if invalid
+      if (stored === 'light' || stored === 'dark') {
+        storedTheme = stored;
       }
     }
 
     this.setTheme(storedTheme, false); // Don't save on initialization
-  }
-
-  // Listen to system theme changes
-  private listenToSystemThemeChanges(): void {
-    if (typeof window !== 'undefined' && window.matchMedia) {
-      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
-      
-      mediaQuery.addEventListener('change', (e) => {
-        this.systemPrefersDarkSubject.next(e.matches);
-        
-        // If current theme is auto, update the UI
-        if (this.currentTheme === 'auto') {
-          this.applyThemeToDOM(this.currentTheme);
-        }
-      });
-    }
   }
 
   // Set theme
@@ -111,18 +78,16 @@ export class ThemeService {
     }
   }
 
-  // Toggle between light and dark (skips auto)
+  // Toggle between light and dark
   toggleTheme(): void {
     const currentTheme = this.currentTheme;
     const newTheme: Theme = currentTheme === 'light' ? 'dark' : 'light';
     this.setTheme(newTheme);
   }
 
-  // Cycle through all themes
+  // Cycle through themes (now just toggles between light and dark)
   cycleTheme(): void {
-    const currentIndex = this.availableThemes.findIndex(t => t.name === this.currentTheme);
-    const nextIndex = (currentIndex + 1) % this.availableThemes.length;
-    this.setTheme(this.availableThemes[nextIndex].name);
+    this.toggleTheme();
   }
 
   // Get theme config
@@ -142,28 +107,20 @@ export class ThemeService {
       this.renderer.removeClass(body, t.cssClass);
     });
 
-    // Determine actual theme to apply
-    let actualTheme: 'light' | 'dark';
-    if (theme === 'auto') {
-      actualTheme = this.systemPrefersDarkSubject.value ? 'dark' : 'light';
-    } else {
-      actualTheme = theme;
-    }
-
     // Add new theme class
-    const themeClass = actualTheme === 'dark' ? 'theme-dark' : 'theme-light';
+    const themeClass = theme === 'dark' ? 'theme-dark' : 'theme-light';
     this.renderer.addClass(body, themeClass);
 
     // Update meta theme-color for mobile browsers
-    this.updateMetaThemeColor(actualTheme);
+    this.updateMetaThemeColor(theme);
   }
 
   // Update meta theme color for mobile
-  private updateMetaThemeColor(theme: 'light' | 'dark'): void {
+  private updateMetaThemeColor(theme: Theme): void {
     if (typeof document === 'undefined') return;
 
     const metaThemeColor = document.querySelector('meta[name="theme-color"]');
-    const color = theme === 'dark' ? '#1a1a1a' : '#6366f1'; // Dark background or primary color
+    const color = theme === 'dark' ? '#1a1a1a' : '#71c6a5'; // Dark background or primary green color
     
     if (metaThemeColor) {
       metaThemeColor.setAttribute('content', color);
@@ -183,10 +140,7 @@ export class ThemeService {
 
   // Get opposite theme (for toggle functionality)
   getOppositeTheme(): Theme {
-    const current = this.currentTheme;
-    if (current === 'light') return 'dark';
-    if (current === 'dark') return 'light';
-    return 'light'; // default for auto
+    return this.currentTheme === 'light' ? 'dark' : 'light';
   }
 
   // Export theme settings (for backup/restore)
@@ -203,8 +157,8 @@ export class ThemeService {
     }
   }
 
-  // Reset to system default
-  resetToSystemDefault(): void {
-    this.setTheme('auto');
+  // Reset to default (light theme)
+  resetToDefault(): void {
+    this.setTheme('light');
   }
 }
